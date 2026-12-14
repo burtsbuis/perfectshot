@@ -171,3 +171,9 @@ _2026-11-24_
 - **Visible to users and reviewers:** "What the reviewer caught" in the plan's "How this plan was made" panel, and critic rounds in the step trace.
 - **Known risk:** the critic, the writer, and the judge are the same model, so the critic may "teach to the test", fixing what the judge would flag. Its prompt targets failure modes (contradictions, plausibility, safety, requirements), not the judge's rubric. The deterministic checks remain the independent signal.
 - **Rollout:** `AGENT_STAGE` stays 2 on the live site until the evals show Stage 3 is better; the /evals picker defaults to Stage 3.
+
+## ADR-024: Daily keep-alive so Supabase doesn't pause
+_2026-12-14_
+- **Context:** Free Supabase projects pause after about a week without database activity. Before launch, PerfectShot gets too little traffic to stay awake, and a paused project breaks saved plans and rate limiting.
+- **Decision:** `/api/keep-alive` runs one tiny read on `plans`; Vercel Cron calls it once a day (`vercel.json`; Hobby allows daily crons). It accepts only Vercel's scheduler: `CRON_SECRET` as a Bearer token when set, otherwise Vercel's cron user agent.
+- **Trade-off:** It doesn't wake a project that's already paused; that still needs a manual restore. Can be removed once real traffic keeps the project busy.
